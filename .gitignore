@@ -1,0 +1,16 @@
+# Build output & caches
+dist/
+.astro/
+node_modules/
+
+# Local environment & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Editors & local agent state
+.claude/
+.idea/
+.vscode/*
+!.vscode/extensions.json

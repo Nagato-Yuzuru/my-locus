@@ -1,0 +1,43 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "my-locus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "test": "node --test",
+    "check": "oxfmt --check && oxlint && astro check && pnpm test",
+    "fix": "oxlint --fix && oxfmt"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.0.0",
+      "onFail": "error"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "error"
+    }
+  }
+}

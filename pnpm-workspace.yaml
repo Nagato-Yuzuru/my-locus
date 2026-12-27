@@ -1,0 +1,4 @@
+# Supply-chain defense: require packages (including transitive deps) to be published
+# for at least 7 days (10080 minutes) before installation.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true

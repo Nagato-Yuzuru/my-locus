@@ -1,0 +1,28 @@
+default_install_hook_types = ['pre-push']
+default_stages = ['pre-push']
+
+[[repos]]
+repo = 'local'
+
+[[repos.hooks]]
+id = 'no-raster-media'
+name = 'disallow raster media in src/ and public/'
+entry = 'Binary raster images are not allowed in src/ or public/; host them externally on R2 as <sha256>.webp.'
+language = 'fail'
+files = '(?i)^(src|public)/.*\.(png|jpe?g|gif|webp|avif|heic|heif|bmp|tiff?)$'
+
+[[repos.hooks]]
+id = 'pnpm-check'
+name = 'pnpm check'
+entry = 'pnpm check'
+language = 'system'
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = 'arbitre'
+name = 'arbitre'
+entry = 'arbitre'
+language = 'system'
+files = '^\.github/'
+pass_filenames = false
