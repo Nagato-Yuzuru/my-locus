@@ -7,13 +7,13 @@
 @custom-variant zh (&:where([data-lang='zh'] *));
 @custom-variant en (&:where([data-lang='en'] *));
 
-/* Colour values, one block per theme. Everything else refers to these. */
+/* Colour values, one block per theme. */
 :root {
   --paper: #f5f4ef;
   --ink: #1d2023;
   --ink-2: #5b6064; /* numbers, dates, captions; at least 4.5:1 on paper */
   --rule: #878b8d; /* every line; at least 3:1 on paper */
-  --link: #385a72; /* the only cool colour: clickable, or the second line in a drawing */
+  --link: #385a72; /* clickable, or the second line in a drawing */
   --signal: #c92a2a; /* small marks only; never text, fill or an error */
   --recess: rgb(29 32 35 / 0.035);
   --code-bg: rgb(56 90 114 / 0.06);

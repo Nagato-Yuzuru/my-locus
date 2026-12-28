@@ -1,6 +1,5 @@
 /* Article body. Markdown output carries no class names, so these rules are written by hand.
-   One asymmetric sheet: 180 rail | 560 text | 220 margin. The rail summarises, the margin
-   supports. */
+   One asymmetric sheet: 180 rail | 560 text | 220 margin. */
 @layer components {
   .prose {
     & > * + * {
@@ -114,6 +113,7 @@
       fill: var(--ink);
       stroke: none;
     }
+    /* Lit and unlit sides look the same in both themes. */
     & .lit {
       fill: #f5f4ef;
       stroke: none;
