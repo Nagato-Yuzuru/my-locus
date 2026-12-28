@@ -1,0 +1,27 @@
+---
+/** A photograph of daily life. The print tone is laid over it; the file itself is untouched. */
+import Caption from './Caption.astro';
+
+export interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  label?: string;
+}
+
+const { label, ...image } = Astro.props;
+---
+
+<figure>
+  <div class="border border-rule p-2">
+    <span class="relative isolate block overflow-hidden before:absolute before:inset-0 before:z-1 before:bg-[#e6f0f3] before:mix-blend-multiply after:absolute after:inset-0 after:z-1 after:bg-[#1a2529] after:mix-blend-screen">
+      <img {...image} loading="lazy" class="block h-auto w-full contrast-[0.92] saturate-[0.8]" />
+    </span>
+  </div>
+  <figcaption>
+    <Caption label={label} class="mt-2">
+      <slot />
+    </Caption>
+  </figcaption>
+</figure>

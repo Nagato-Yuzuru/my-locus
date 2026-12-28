@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
 import { TSA_CERTS } from '../src/consts.ts';
+import { verifyToken } from '../src/lib/seal.ts';
 import { verdictSchema } from '../src/schemas/verdict.ts';
 
 const ROOT = process.cwd();
@@ -59,24 +59,7 @@ test('RFC 3161 .tsr seals match immutable content files', () => {
       `Orphan timestamp token "${rel(tsrFile)}" has no matching "${rel(target)}"`,
     );
     assert.doesNotThrow(
-      () => {
-        execFileSync(
-          'openssl',
-          [
-            'ts',
-            '-verify',
-            '-data',
-            target,
-            '-in',
-            tsrFile,
-            '-CAfile',
-            caCert,
-            '-untrusted',
-            tsaCert,
-          ],
-          { stdio: 'pipe' },
-        );
-      },
+      () => verifyToken(target),
       `RFC 3161 verification failed for "${rel(target)}"; sealed entries are immutable`,
     );
   }

@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import NoteEntry from '../../../components/NoteEntry.astro';
+import SearchMeta from '../../../components/SearchMeta.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getNotes, label } from '../../../lib/content.ts';
+import { day, htmlLang, pad } from '../../../lib/text.ts';
+
+export const getStaticPaths = (async () =>
+  (await getNotes()).map((note) => ({
+    params: { no: pad(note.data.no) },
+    props: { note },
+  }))) satisfies GetStaticPaths;
+
+const { note } = Astro.props;
+const { data } = note;
+const name = data.sourceTitle ?? label(note);
+---
+
+<BaseLayout title={`${name} · Yuzuru's locus`} lang={htmlLang(data.lang)} section="notes">
+  <SearchMeta
+    kind="note"
+    no={label(note)}
+    date={day(data.date)}
+    title={{ zh: name }}
+    tags={data.tags}
+  />
+  <NoteEntry note={note} />
+</BaseLayout>

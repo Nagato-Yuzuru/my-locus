@@ -1,0 +1,19 @@
+---
+export interface Props {
+  label?: string | undefined;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+---
+
+<div class:list={['flex gap-4 text-manual leading-[1.65] text-ink-2', className]}>
+  {label && (
+    <span class="face-mono shrink-0 text-small leading-[21px] text-ink" lang="en">
+      {label}
+    </span>
+  )}
+  <span>
+    <slot />
+  </span>
+</div>

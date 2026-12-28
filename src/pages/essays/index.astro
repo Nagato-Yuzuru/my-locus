@@ -1,0 +1,23 @@
+---
+import EssayEntry from '../../components/EssayEntry.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import T from '../../components/T.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getEssays } from '../../lib/content.ts';
+
+const essays = await getEssays();
+---
+
+<BaseLayout title="Essays · Yuzuru's locus" pagefind="ignore" section="essays">
+  <SectionHead zh="长文" en="Essays">
+    {essays.length}
+    <Fragment slot="legend">
+      <T zh="完成度，确定度" en="Status, certainty" />
+      <br />
+      <T zh="重要性　字数" en="Importance　Words" />
+    </Fragment>
+  </SectionHead>
+  {essays.map((essay) => (
+    <EssayEntry essay={essay} />
+  ))}
+</BaseLayout>

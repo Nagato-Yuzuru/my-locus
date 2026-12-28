@@ -1,0 +1,25 @@
+---
+/** A numbered note: the mark stays in the text, the note goes to the margin. */
+export interface Props {
+  n: number;
+  lang?: 'zh-CN' | 'en';
+}
+
+const { n, lang } = Astro.props;
+---
+
+<span
+  class="face-mono align-[0.4em] text-[11.5px] leading-0 whitespace-nowrap"
+  id={`r${n}`}
+  lang="en"
+>
+  <a href={`#n${n}`} data-plain class="text-link no-underline hover:underline">
+    [{n}]
+  </a>
+</span>
+<span class="in-margin" id={`n${n}`} lang={lang} role="note">
+  <a href={`#r${n}`} data-plain class="face-mono mr-[0.6em] text-[11.5px] text-ink" lang="en">
+    [{n}]
+  </a>
+  <slot />
+</span>

@@ -1,0 +1,16 @@
+---
+/** Interface text in both languages; the reader's choice is applied in CSS. */
+export interface Props {
+  zh: string;
+  en: string;
+}
+
+const { zh, en } = Astro.props;
+---
+
+<span lang="zh-CN" class="en:hidden">
+  {zh}
+</span>
+<span lang="en" class="zh:hidden">
+  {en}
+</span>

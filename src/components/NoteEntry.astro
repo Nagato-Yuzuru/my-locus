@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+
+import { href, label, type Note } from '../lib/content.ts';
+import { day, htmlLang } from '../lib/text.ts';
+import { proseComponents } from './prose/index.ts';
+
+export interface Props {
+  note: Note;
+}
+
+const { note } = Astro.props;
+const { data } = note;
+const { Content } = await render(note);
+---
+
+<article class="row-grid mt-14 first-of-type:mt-0" lang={htmlLang(data.lang)}>
+  <p class="face-mono pt-[5px] text-record leading-5 text-ink-2">
+    <a href={href(note)} class="quiet-link text-ink max-md:mr-[1em] md:block">
+      {label(note)}
+    </a>
+    {day(data.date)}
+  </p>
+  <div>
+    {data.sourceUrl && (
+      <p class="mb-2 text-[14px] leading-[1.7]" lang="en">
+        <a href={data.sourceUrl} class="text-link">
+          {data.sourceTitle ?? data.sourceUrl}
+        </a>
+        {data.archiveUrl && (
+          <a href={data.archiveUrl} class="face-mono ml-[0.4em] text-small text-ink-2">
+            [archive]
+          </a>
+        )}
+      </p>
+    )}
+    <div class="prose">
+      <Content components={proseComponents} />
+    </div>
+  </div>
+</article>

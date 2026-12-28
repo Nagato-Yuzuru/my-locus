@@ -19,7 +19,8 @@
   "rules": {
     "eqeqeq": "error",
     "no-var": "error",
-    "prefer-const": "error"
+    "prefer-const": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "**/scripts/*.ts"] }]
   },
   "ignorePatterns": ["dist/**", ".astro/**", "node_modules/**"]
 }

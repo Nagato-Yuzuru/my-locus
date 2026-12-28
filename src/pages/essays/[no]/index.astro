@@ -1,0 +1,216 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+
+import { proseComponents } from '../../../components/prose/index.ts';
+import SealRecord from '../../../components/SealRecord.astro';
+import SearchMeta from '../../../components/SearchMeta.astro';
+import T from '../../../components/T.astro';
+import Translated from '../../../components/Translated.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { backlinksTo, getEssays, href, label, sealOf } from '../../../lib/content.ts';
+import { CERTAINTY, STATUS } from '../../../lib/labels.ts';
+import { countWords, day, htmlLang, pad } from '../../../lib/text.ts';
+
+export const getStaticPaths = (async () =>
+  (await getEssays()).map((essay) => ({
+    params: { no: pad(essay.data.no) },
+    props: { essay },
+  }))) satisfies GetStaticPaths;
+
+const { essay } = Astro.props;
+const { data } = essay;
+const { lang, translation } = data;
+const { Content, headings } = await render(essay);
+const seal = sealOf(essay);
+const backlinks = await backlinksTo(essay);
+const words = countWords(essay.body ?? '').toLocaleString('en');
+
+let chapter = 0;
+const contents = headings
+  .filter(({ depth }) => depth === 2 || depth === 3)
+  .map(({ depth, slug, text }) => {
+    if (depth === 2) chapter += 1;
+    return { slug, text, no: depth === 2 ? String(chapter).padStart(2, '0') : '' };
+  });
+
+const sheet =
+  'grid md:grid-cols-[128px_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[180px_minmax(0,560px)] lg:gap-x-10';
+const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1fr)]';
+---
+
+<BaseLayout title={`${data.title} · Yuzuru's locus`} lang={htmlLang(lang)} section="essays">
+  <SearchMeta
+    kind="essay"
+    no={label(essay)}
+    date={day(data.date)}
+    title={{ [lang]: data.title, [lang === 'zh' ? 'en' : 'zh']: translation?.title }}
+    tags={data.tags}
+  />
+  <article>
+    <header class:list={[sheet, 'gap-y-6 md:gap-y-14']}>
+      <p
+        lang="en"
+        class:list={[
+          'face-mono relative text-record leading-5 text-ink-2 max-md:flex max-md:flex-wrap max-md:gap-x-[1.2em] max-md:pl-[18px] md:grid md:content-start md:pt-[13px]',
+          seal.state === 'verified' &&
+            'before:absolute before:top-1.5 before:left-0 before:size-2 before:rounded-[50%] before:bg-signal md:before:top-[19px] md:before:-left-[18px]',
+        ]}
+      >
+        <b class="font-normal text-ink">{label(essay)}</b>
+        <span>{day(data.date)}</span>
+        <span>
+          {seal.state === 'verified' && 'RFC 3161 SEALED'}
+          {seal.state === 'failed' && 'RFC 3161 FAILED'}
+          {seal.state === 'none' && 'NOT SEALED'}
+        </span>
+      </p>
+      <div>
+        <h1 class="-ml-[0.03em] text-[34px] leading-[1.28] font-bold tracking-[-0.01em] md:text-[46px] md:leading-[1.22] lg:text-[54px]">
+          <Translated text={data.title} lang={lang} translation={translation?.title} />
+        </h1>
+        {data.tags.length > 0 && (
+          <div
+            class="mt-4 flex flex-wrap gap-x-[1em] text-manual leading-8 md:leading-[22px]"
+            data-pagefind-ignore
+          >
+            {data.tags.map((tag) => (
+              <button type="button" class="text-link whitespace-nowrap" data-tag={tag}>
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )}
+        {data.subtitle && (
+          <p class="mt-4 text-[17px] leading-[1.6] text-ink-2">
+            <Translated text={data.subtitle} lang={lang} translation={translation?.subtitle} />
+          </p>
+        )}
+      </div>
+      <dl class="grid content-start gap-0.5 text-record leading-5 md:pt-3" data-pagefind-ignore>
+        {data.updated && (
+          <div class={spec}>
+            <dt class="text-ink-2">
+              <T zh="修改" en="Modified" />
+            </dt>
+            <dd class="face-mono" lang="en">
+              {day(data.updated)}
+            </dd>
+          </div>
+        )}
+        {data.status && (
+          <div class={spec}>
+            <dt class="text-ink-2">
+              <T zh="完成度" en="Status" />
+            </dt>
+            <dd>
+              <T {...STATUS[data.status]} />
+            </dd>
+          </div>
+        )}
+        {data.certainty && (
+          <div class={spec}>
+            <dt class="text-ink-2">
+              <T zh="确定度" en="Certainty" />
+            </dt>
+            <dd>
+              <T {...CERTAINTY[data.certainty]} />
+            </dd>
+          </div>
+        )}
+        {data.importance !== undefined && (
+          <div class={spec}>
+            <dt class="text-ink-2">
+              <T zh="重要性" en="Importance" />
+            </dt>
+            <dd class="face-mono" lang="en">
+              {data.importance}/10
+            </dd>
+          </div>
+        )}
+        {backlinks.length > 0 && (
+          <div class={spec}>
+            <dt class="text-ink-2">
+              <T zh="反链" en="Backlinks" />
+            </dt>
+            <dd>
+              <details>
+                <summary class="face-mono text-link list-none [&::-webkit-details-marker]:hidden">
+                  {backlinks.length}
+                </summary>
+                <ul class="mt-1 grid gap-1">
+                  {backlinks.map((link) => (
+                    <li>
+                      <a href={href(link)} class="text-link">
+                        <Translated
+                          text={link.data.title}
+                          lang={link.data.lang}
+                          translation={link.data.translation?.title}
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <div class="grid border border-rule max-md:divide-y md:grid-cols-[1fr_2fr] md:divide-x divide-rule *:min-w-0 *:px-4 *:pt-3 *:pb-3.5">
+        <nav aria-label="Contents" data-pagefind-ignore>
+          <ol>
+            {contents.map(({ no, slug, text }) => (
+              <li class="grid grid-cols-[24px_minmax(0,1fr)] text-manual leading-[22px]">
+                <span class="face-mono text-small leading-[22px] text-ink-2" lang="en">
+                  {no}
+                </span>
+                <a href={`#${slug}`} class="quiet-link">
+                  {text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div class="flex flex-col">
+          {data.abstract && (
+            <p class="mb-3 text-[14px] leading-[1.75]">
+              <Translated text={data.abstract} lang={lang} translation={translation?.abstract} />
+            </p>
+          )}
+          <p
+            class="face-mono mt-auto flex gap-[1ch] text-small leading-5"
+            lang="en"
+            data-pagefind-ignore
+          >
+            <a href={`${href(essay)}raw.md`} class="text-link">
+              [raw.md]
+            </a>
+            {seal.state !== 'none' && (
+              <a href={`${href(essay)}proof.tsr`} class="text-link">
+                [proof.tsr]
+              </a>
+            )}
+          </p>
+        </div>
+      </div>
+      {lang === 'zh' && (
+        <p class="zh:hidden text-second text-ink-2 md:col-start-2" lang="en" data-pagefind-ignore>
+          The body is available in Chinese only.
+        </p>
+      )}
+    </header>
+    <div class="prose mt-14 flow-root md:mt-18 md:ml-40 lg:-mr-65 lg:ml-55 lg:max-w-[820px] lg:pr-65">
+      <Content components={proseComponents} />
+    </div>
+    <footer class:list={[sheet, 'mt-22 border-t border-rule pt-4']} data-pagefind-ignore>
+      <h2 class="face-sans text-manual leading-[19px] font-normal text-ink-2">
+        <T zh="封存" en="Seal" />
+      </h2>
+      <SealRecord seal={seal} origin={`${lang === 'zh' ? 'ZH-Hans' : 'EN'}, ${words}`} />
+    </footer>
+  </article>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/copy.ts';
+</script>

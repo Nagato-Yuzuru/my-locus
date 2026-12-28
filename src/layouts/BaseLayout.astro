@@ -1,25 +1,48 @@
 ---
-export interface Props {
+import '../styles/global.css';
+import Masthead, { type Props as MastheadProps } from '../components/Masthead.astro';
+import SearchResults from '../components/SearchResults.astro';
+
+export interface Props extends MastheadProps {
   title: string;
   lang?: 'zh-CN' | 'en';
   pagefind?: 'body' | 'ignore';
 }
 
-const { title, lang = 'zh-CN', pagefind = 'body' } = Astro.props;
+const { title, lang = 'zh-CN', pagefind = 'body', cover = false, section } = Astro.props;
 const pagefindAttrs =
   pagefind === 'body' ? { 'data-pagefind-body': '' } : { 'data-pagefind-ignore': '' };
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-theme="light" data-lang="zh">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="alternate" type="application/rss+xml" title="Yuzuru's locus" href="/rss.xml" />
+    <script is:inline>
+      // Runs before the first paint so a stored theme or language never flashes.
+      {
+        const { dataset } = document.documentElement;
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        dataset.theme = dark ? 'dark' : 'light';
+        try {
+          dataset.theme = localStorage.getItem('theme') ?? dataset.theme;
+          dataset.lang = localStorage.getItem('lang') ?? dataset.lang;
+        } catch {
+          // Storage can be blocked; keep the defaults.
+        }
+      }
+    </script>
   </head>
   <body>
-    <main {...pagefindAttrs}>
-      <slot />
-    </main>
+    <div class="mx-auto max-w-[872px] px-6 pb-22 lg:max-w-[1144px]">
+      <Masthead cover={cover} section={section} />
+      <SearchResults />
+      <main id="page" {...pagefindAttrs}>
+        <slot />
+      </main>
+    </div>
   </body>
 </html>
