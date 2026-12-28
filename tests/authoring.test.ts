@@ -39,13 +39,13 @@ test('the template lists every field, with values, defaults and hints', () => {
   const schema = z.object({
     no: z.int().positive(),
     title: z.string(),
-    state: z.enum(['a', 'b']).nullish().describe('说明'),
+    state: z.enum(['a', 'b']).nullish(),
     on: z.boolean().nullish().meta({ default: true }),
     other: z.object({ title: z.string().nullish() }).nullish(),
   });
   assert.equal(
     template(schema, { no: 7 }),
-    '---\nno: 7\ntitle:\nstate:  # a | b，说明\non: true\nother:\n  title:\n---\n\n',
+    '---\nno: 7\ntitle:\nstate:  # a | b\non: true\nother:\n  title:\n---\n\n',
   );
 });
 

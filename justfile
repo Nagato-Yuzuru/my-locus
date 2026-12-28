@@ -1,3 +1,4 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
 set positional-arguments := true
 
 [private]

@@ -2,7 +2,6 @@ import { z } from 'astro/zod';
 
 type Node = {
   type?: string;
-  description?: string;
   default?: unknown;
   enum?: unknown[];
   minimum?: number;
@@ -17,13 +16,10 @@ function flatten(node: Node): Node {
   return Object.assign({}, ...inner, node);
 }
 
-function hint({ description, enum: choices, minimum, maximum }: Node): string {
-  const range =
-    minimum !== undefined && maximum !== undefined && maximum <= 100
-      ? `${minimum}–${maximum}`
-      : undefined;
-  const text = [choices?.join(' | '), range, description].filter(Boolean).join('，');
-  return text && `  # ${text}`;
+function hint({ enum: choices, minimum, maximum }: Node): string {
+  if (choices) return `  # ${choices.join(' | ')}`;
+  const bounded = minimum !== undefined && maximum !== undefined && maximum <= 100;
+  return bounded ? `  # ${minimum}–${maximum}` : '';
 }
 
 function* lines(
