@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { TSA_CERTS } from '../src/consts.ts';
-import { verifyToken } from '../src/lib/seal.ts';
+import { fragmentsOf, type Sealable, verifyToken, wholeFile } from '../src/lib/seal.ts';
 import { verdictSchema } from '../src/schemas/verdict.ts';
 
 const ROOT = process.cwd();
@@ -50,17 +50,18 @@ test('RFC 3161 .tsr seals match immutable content files', () => {
   assert.equal(existsSync(caCert), true, `Missing TSA CA cert: ${rel(caCert)}`);
   assert.equal(existsSync(tsaCert), true, `Missing TSA cert: ${rel(tsaCert)}`);
 
-  const tsrFiles = walk(CONTENT_DIR).filter((file) => file.endsWith('.tsr'));
-  for (const tsrFile of tsrFiles) {
-    const target = tsrFile.slice(0, -4);
-    assert.equal(
-      existsSync(target),
-      true,
-      `Orphan timestamp token "${rel(tsrFile)}" has no matching "${rel(target)}"`,
-    );
+  const files = walk(CONTENT_DIR);
+  const sealable: Sealable[] = [];
+  for (const file of files) {
+    if (/\.mdx?$/.test(file)) sealable.push(wholeFile(file), ...fragmentsOf(file).values());
+  }
+
+  for (const token of files.filter((file) => file.endsWith('.tsr'))) {
+    const item = sealable.find((candidate) => candidate.token === token);
+    assert.ok(item, `Timestamp token "${rel(token)}" has no matching file or <Sealed> fragment`);
     assert.doesNotThrow(
-      () => verifyToken(target),
-      `RFC 3161 verification failed for "${rel(target)}"; sealed entries are immutable`,
+      () => verifyToken(item),
+      `RFC 3161 verification failed for "${rel(token)}"; sealed text is immutable`,
     );
   }
 });

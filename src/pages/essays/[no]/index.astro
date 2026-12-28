@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 
 import { proseComponents } from '../../../components/prose/index.ts';
+import Sealed from '../../../components/Sealed.astro';
 import SealRecord from '../../../components/SealRecord.astro';
 import SearchMeta from '../../../components/SearchMeta.astro';
 import T from '../../../components/T.astro';
@@ -200,7 +201,7 @@ const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1f
       )}
     </header>
     <div class="prose mt-14 flow-root md:mt-18 md:ml-40 lg:-mr-65 lg:ml-55 lg:max-w-[820px] lg:pr-65">
-      <Content components={proseComponents} />
+      <Content components={{ ...proseComponents, Sealed }} />
     </div>
     <footer class:list={[sheet, 'mt-22 border-t border-rule pt-4']} data-pagefind-ignore>
       <h2 class="face-sans text-manual leading-[19px] font-normal text-ink-2">

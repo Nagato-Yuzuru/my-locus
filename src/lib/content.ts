@@ -4,7 +4,7 @@ import path from 'node:path';
 import { type CollectionEntry, getCollection } from 'astro:content';
 
 import { type Verdict, verdictSchema } from '../schemas/verdict.ts';
-import { readSeal } from './seal.ts';
+import { readSeal, wholeFile } from './seal.ts';
 import { pad } from './text.ts';
 
 export type Essay = CollectionEntry<'essays'>;
@@ -42,7 +42,7 @@ export function sourceFile(entry: Essay | Note | Claim): string {
   return path.resolve(entry.filePath);
 }
 
-export const sealOf = (entry: Essay | Claim) => readSeal(sourceFile(entry));
+export const sealOf = (entry: Essay | Claim) => readSeal(wholeFile(sourceFile(entry)));
 
 export function verdictOf(claim: Claim): Verdict {
   const file = path.join(path.dirname(sourceFile(claim)), 'verdict.json');
