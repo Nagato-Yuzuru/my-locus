@@ -12,5 +12,6 @@ node_modules/
 # Editors & local agent state
 .claude/
 .idea/
+.op/
 .vscode/*
 !.vscode/extensions.json
