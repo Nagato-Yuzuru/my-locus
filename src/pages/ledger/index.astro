@@ -13,7 +13,7 @@ const rows = (await getClaims()).map((claim) => ({
 }));
 const allVerified = rows.length > 0 && rows.every(({ seal }) => seal.state === 'verified');
 const tally = [
-  { key: 'all', zh: '已封存', en: 'Total sealed', count: rows.length },
+  { key: 'all', zh: '全部', en: 'All', count: rows.length },
   ...(['correct', 'wrong', 'partial', 'pending'] as const).map((key) => ({
     key,
     zh: VERDICT[key].zh,
