@@ -1,0 +1,54 @@
+---
+import { type Essay, href, label } from '../lib/content.ts';
+import { CERTAINTY, STATUS } from '../lib/labels.ts';
+import { countWords, day } from '../lib/text.ts';
+import T from './T.astro';
+import Translated from './Translated.astro';
+
+export interface Props {
+  essay: Essay;
+}
+
+const { essay } = Astro.props;
+const { data } = essay;
+const grades = [
+  data.status && STATUS[data.status],
+  data.certainty && CERTAINTY[data.certainty],
+].filter((grade) => grade !== undefined);
+const words = countWords(essay.body ?? '').toLocaleString('en');
+---
+
+<article class="row-grid mt-6">
+  <p class="face-mono pt-[5px] text-record leading-5 text-ink-2">
+    <b class="font-normal text-ink max-md:mr-[1em] md:block">{label(essay)}</b>
+    {day(data.date)}
+  </p>
+  <div>
+    <h3 class="text-entry leading-[1.5]">
+      <a href={href(essay)} class="quiet-link">
+        <Translated text={data.title} lang={data.lang} translation={data.translation?.title} />
+      </a>
+    </h3>
+    {data.summary && (
+      <p class="text-second leading-[1.7] text-ink-2">
+        <Translated text={data.summary} lang={data.lang} translation={data.translation?.summary} />
+      </p>
+    )}
+  </div>
+  <p class="text-record leading-5 text-ink-2 lg:pt-[5px]">
+    {grades.length > 0 && (
+      <span class="mr-[1em] lg:block">
+        <T zh={grades.map(({ zh }) => zh).join('，')} en={grades.map(({ en }) => en).join(', ')} />
+      </span>
+    )}
+    {data.importance !== undefined && (
+      <span class="face-mono mr-[1em]" lang="en">
+        {data.importance}/10
+      </span>
+    )}
+    <span class="face-mono" lang="en">
+      {words}
+    </span>{' '}
+    <T zh="字" en="words" />
+  </p>
+</article>

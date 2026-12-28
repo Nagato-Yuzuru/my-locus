@@ -1,0 +1,29 @@
+---
+/** What a search result shows about this page. */
+export interface Props {
+  kind: 'essay' | 'note' | 'ledger';
+  no: string;
+  date?: string | undefined;
+  title: { zh?: string | undefined; en?: string | undefined };
+  side?: { zh: string; en: string };
+  tags: string[];
+}
+
+const { kind, no, date, title, side, tags } = Astro.props;
+const meta = Object.entries({
+  kind,
+  no,
+  date,
+  title_zh: title.zh ?? title.en,
+  title_en: title.en ?? title.zh,
+  side_zh: side?.zh,
+  side_en: side?.en,
+}).filter(([, value]) => value !== undefined);
+---
+
+{meta.map(([key, value]) => (
+  <span hidden data-pagefind-meta={`${key}[data-value]`} data-value={value} />
+))}
+{tags.map((tag) => (
+  <span hidden data-pagefind-filter="tag[data-value]" data-value={tag} />
+))}

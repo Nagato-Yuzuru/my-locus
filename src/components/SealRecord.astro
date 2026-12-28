@@ -1,0 +1,35 @@
+---
+import type { Seal } from '../lib/seal.ts';
+import { instant } from '../lib/text.ts';
+
+export interface Props {
+  seal: Seal;
+  origin: string;
+}
+
+const { seal, origin } = Astro.props;
+const row = 'grid grid-cols-[92px_minmax(0,1fr)]';
+---
+
+<dl class="face-mono text-small leading-[19px]" lang="en">
+  <div class={row}>
+    <dt class="text-ink-2">ORIGIN</dt>
+    <dd>{origin}</dd>
+  </div>
+  <div class={row}>
+    <dt class="text-ink-2">RFC 3161</dt>
+    <dd>
+      {seal.state === 'verified' && <span class="seal-dot">SEALED {instant(seal.time)}</span>}
+      {seal.state === 'failed' && 'VERIFICATION FAILED'}
+      {seal.state === 'none' && 'NOT SEALED'}
+    </dd>
+  </div>
+  <div class={row}>
+    <dt class="text-ink-2">SHA-256</dt>
+    <dd>
+      {seal.sha256.slice(0, 32)}
+      <br />
+      {seal.sha256.slice(32)}
+    </dd>
+  </div>
+</dl>

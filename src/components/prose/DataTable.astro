@@ -1,0 +1,18 @@
+---
+/** Wrap a Markdown table to give it a numbered title. */
+import Caption from './Caption.astro';
+
+export interface Props {
+  label?: string;
+  title: string;
+}
+
+const { label, title } = Astro.props;
+---
+
+<div class="data-table">
+  <Caption label={label} class="mb-2">
+    {title}
+  </Caption>
+  <slot />
+</div>

@@ -1,32 +1,22 @@
 import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
-const entrySchema = z.object({
-  title: z.string().optional(),
-  date: z.coerce.date(),
-  updated: z.coerce.date().optional(),
-  lang: z.enum(['zh', 'en']).default('zh'),
-  origin: z.boolean().default(true),
-  draft: z.boolean().default(false),
-  summary: z.string().optional(),
-  tags: z.array(z.string()).default([]),
-  sourceUrl: z.url().optional(),
-  archiveUrl: z.url().optional(),
-});
+import { claimSchema, essaySchema, noteSchema } from './schemas/entries.ts';
 
 const essays = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/essays' }),
-  schema: entrySchema.extend({
-    title: z.string(),
-  }),
+  schema: essaySchema,
 });
 
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
-  schema: entrySchema,
+  schema: noteSchema,
 });
 
-export { verdictSchema } from './schemas/verdict.ts';
+/** One directory per judgement: `<dir>/claim.md`, `claim.md.tsr` and, once settled, `verdict.json`. */
+const ledger = defineCollection({
+  loader: glob({ pattern: '*/claim.md', base: './src/content/ledger' }),
+  schema: claimSchema,
+});
 
-export const collections = { essays, notes };
+export const collections = { essays, notes, ledger };

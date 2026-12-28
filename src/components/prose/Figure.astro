@@ -1,0 +1,52 @@
+---
+/**
+ * A drawing or a screenshot used as evidence, never tinted or framed.
+ * `wide` spans text and margin; `round` lets text flow around a circular drawing; `margin` puts
+ * a small drawing beside the text.
+ */
+import Caption from './Caption.astro';
+
+export interface Props {
+  label?: string;
+  layout?: 'text' | 'wide' | 'round' | 'margin';
+}
+
+const { label, layout = 'text' } = Astro.props;
+---
+
+{layout === 'margin' && (
+  <aside class="in-margin">
+    <div class="mb-2 max-lg:max-w-58">
+      <slot />
+    </div>
+    <Caption label={label}>
+      <slot name="caption" />
+    </Caption>
+  </aside>
+)}
+{layout === 'round' && (
+  <>
+    <aside class="in-margin">
+      <Caption label={label}>
+        <slot name="caption" />
+      </Caption>
+    </aside>
+    <div class="mx-auto my-4 size-60 md:float-right md:mt-1.5 md:-mr-4 md:mb-2 md:ml-5 md:[shape-outside:circle(136px_at_142px_125px)]">
+      <slot />
+    </div>
+  </>
+)}
+{(layout === 'text' || layout === 'wide') && (
+  <figure class:list={[layout === 'wide' && 'clear-right lg:w-[820px]']}>
+    <div class="overflow-x-auto">
+      <div class={layout === 'wide' ? 'max-md:min-w-220' : 'max-md:min-w-140'}>
+        <slot />
+      </div>
+    </div>
+    <figcaption>
+      <Caption label={label} class="mt-2">
+        <slot name="caption" />
+      </Caption>
+    </figcaption>
+  </figure>
+)}

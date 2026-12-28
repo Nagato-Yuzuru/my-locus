@@ -1,0 +1,57 @@
+@import '@fontsource-variable/hepta-slab';
+@import '@fontsource-variable/stix-two-text';
+@import '@fontsource-variable/stix-two-text/wght-italic.css';
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/source-sans-3/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-400-italic.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@import '@fontsource-variable/noto-sans-sc';
+@import '@fontsource-variable/noto-serif-sc';
+
+/* Punctuation-only subsets that keep Chinese quotation marks full width and let adjacent marks
+   close up. They come first in the Chinese stacks, before the Latin faces. */
+@font-face {
+  font-family: 'Zh Punct Sans';
+  src: url('../fonts/ZhPunctSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range:
+    U+2014, U+2018-2019, U+201C-201D, U+2026, U+3001-3002, U+3008-3011, U+FF01, U+FF08-FF09, U+FF0C,
+    U+FF1A-FF1B, U+FF1F;
+}
+@font-face {
+  font-family: 'Zh Punct Sans';
+  src: url('../fonts/ZhPunctSans-Bold.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+  unicode-range:
+    U+2014, U+2018-2019, U+201C-201D, U+2026, U+3001-3002, U+3008-3011, U+FF01, U+FF08-FF09, U+FF0C,
+    U+FF1A-FF1B, U+FF1F;
+}
+@font-face {
+  font-family: 'Zh Punct Serif';
+  src: url('../fonts/ZhPunctSerif-SemiBold.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+  unicode-range:
+    U+2014, U+2018-2019, U+201C-201D, U+2026, U+3001-3002, U+3008-3011, U+FF01, U+FF08-FF09, U+FF0C,
+    U+FF1A-FF1B, U+FF1F;
+}
+
+:root {
+  --stack-sans:
+    'Source Sans 3 Variable', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --stack-sans-zh:
+    'Zh Punct Sans', 'Source Sans 3 Variable', 'Noto Sans SC Variable', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --stack-serif: 'STIX Two Text Variable', 'Noto Serif SC Variable', 'Songti SC', serif;
+  --stack-serif-zh:
+    'Zh Punct Serif', 'STIX Two Text Variable', 'Noto Serif SC Variable', 'Songti SC', serif;
+  --stack-mono:
+    'IBM Plex Mono', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', monospace;
+  --stack-code:
+    'JetBrains Mono Variable', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', monospace;
+  --stack-slab: 'Hepta Slab Variable', Rockwell, serif;
+}

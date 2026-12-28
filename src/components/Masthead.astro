@@ -1,0 +1,97 @@
+---
+import { getClaims, getEssays, getNotes } from '../lib/content.ts';
+import { pad } from '../lib/text.ts';
+
+export interface Props {
+  cover?: boolean;
+  section?: 'essays' | 'notes' | 'ledger' | undefined;
+}
+
+const { cover = false, section } = Astro.props;
+const [essays, notes, claims] = await Promise.all([getEssays(), getNotes(), getClaims()]);
+const nav = [
+  { name: 'essays', count: essays.length },
+  { name: 'notes', count: notes.length },
+  { name: 'ledger', count: claims.length },
+].filter(({ count }) => count > 0);
+const dates = [...essays, ...notes].map(({ data }) => (data.updated ?? data.date).getTime());
+const latest = dates.length > 0 ? new Date(Math.max(...dates)).toISOString().slice(0, 7) : null;
+const line = 'flex gap-[0.6em] max-md:leading-8';
+---
+
+<header
+  lang="en"
+  class:list={[
+    'mb-14 grid gap-6 border-b border-ink pt-6 pb-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 md:pt-8',
+    cover ? 'md:mb-22 md:pt-14' : 'md:mb-18',
+  ]}
+>
+  <a
+    href="/"
+    aria-label="Yuzuru's locus"
+    class:list={[
+      'face-slab -ml-[0.03em] self-start leading-[0.98] tracking-[-0.01em] uppercase',
+      cover
+        ? 'ink-solid text-[clamp(46px,15vw,92px)] font-[750]'
+        : 'text-[32px] font-bold md:text-[44px]',
+    ]}
+  >
+    Yuzuru's{cover ? <br /> : ' '}locus
+  </a>
+  <div class="face-mono grid grid-cols-[auto_auto] gap-x-8 self-end text-small leading-[19px] tracking-[0.04em] text-ink-2 max-md:justify-between">
+    {latest && <p class="col-span-full mb-4">CATALOG {latest.replace('-', '–')}</p>}
+    <nav>
+      {nav.map(({ name, count }) => (
+        <a
+          href={`/${name}/`}
+          class="tick flex min-w-[104px] justify-between gap-6 uppercase max-md:leading-8"
+          aria-current={section === name ? 'page' : undefined}
+        >
+          {name}
+          <span>{pad(count)}</span>
+        </a>
+      ))}
+    </nav>
+    <div>
+      <span class={line}>
+        <button type="button" class="tick tick-under" data-set-lang="zh">
+          ZH
+        </button>
+        ·
+        <button type="button" class="tick tick-under" data-set-lang="en">
+          EN
+        </button>
+      </span>
+      <span class={line}>
+        <button type="button" class="tick tick-under" data-set-theme="light">
+          LIGHT
+        </button>
+        ·
+        <button type="button" class="tick tick-under" data-set-theme="dark">
+          DARK
+        </button>
+      </span>
+      <a href="/rss.xml" class="hover:text-ink max-md:leading-8">
+        RSS
+      </a>
+    </div>
+    <search class="col-span-full mt-2 flex items-baseline gap-4">
+      <label for="find">SEARCH</label>
+      <input
+        id="find"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        class="w-0 min-w-0 flex-1 appearance-none border-b border-rule tracking-normal text-ink outline-none focus-visible:border-ink max-md:text-[16px] max-md:leading-8 [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button type="button" id="find-clear" class="hover:text-ink" hidden>
+        CLEAR
+      </button>
+    </search>
+  </div>
+</header>
+
+<script>
+  import '../scripts/preferences.ts';
+</script>

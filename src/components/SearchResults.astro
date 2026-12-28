@@ -1,0 +1,45 @@
+---
+/** Empty shells that `scripts/search.ts` clones and fills. */
+---
+
+<section id="results" aria-live="polite" hidden>
+  <p id="results-summary" class="mb-14"></p>
+  <div id="results-groups"></div>
+</section>
+
+<template id="results-group">
+  <section class="mt-22 first:mt-0">
+    <div class="catalog-corner row-grid mb-6 border-t border-rule pt-4">
+      <h2 class="text-section leading-[1.35]" data-name></h2>
+      <p class="face-mono pt-[9px] text-record text-ink-2" data-count></p>
+    </div>
+    <div data-rows></div>
+  </section>
+</template>
+
+<template id="results-row">
+  <article class="row-grid mt-6 first:mt-0">
+    <p class="face-mono pt-[5px] text-record leading-5 text-ink-2">
+      <b class="block font-normal text-ink" data-no></b>
+      <span data-date></span>
+    </p>
+    <div>
+      <h3 class="text-entry leading-[1.5]">
+        <a class="quiet-link" data-title></a>
+      </h3>
+      <div data-hits></div>
+    </div>
+    <p class="pt-[5px] text-record leading-5 text-ink-2" data-side></p>
+  </article>
+</template>
+
+<template id="results-hit">
+  <p class="mt-1 text-second leading-[1.7] text-ink-2">
+    <a class="quiet-link mr-[0.8em]" data-at></a>
+    <span data-excerpt></span>
+  </p>
+</template>
+
+<script>
+  import '../scripts/search.ts';
+</script>

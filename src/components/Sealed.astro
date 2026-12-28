@@ -1,0 +1,37 @@
+---
+/** A passage with its own RFC 3161 token. The rules above and below mark exactly what it covers. */
+import { getEssays, href, sourceFile } from '../lib/content.ts';
+import { fragmentsOf, readSeal } from '../lib/seal.ts';
+import { instant, pad } from '../lib/text.ts';
+
+export interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const essay = (await getEssays()).find(({ data }) => pad(data.no) === Astro.params['no']);
+const item = essay && fragmentsOf(sourceFile(essay)).get(id);
+if (!item) throw new Error(`<Sealed id="${id}"> is not a fragment of ${Astro.url.pathname}`);
+const seal = readSeal(item);
+---
+
+<section id={id} class="border-y border-rule py-4 [&>*+*]:mt-5">
+  <slot />
+  <p
+    class="face-mono flex flex-wrap gap-x-[1ch] text-small leading-5 text-ink-2"
+    lang="en"
+    data-pagefind-ignore
+  >
+    {seal.state === 'verified' && <span class="seal-dot">SEALED {instant(seal.time)}</span>}
+    {seal.state === 'failed' && <span>VERIFICATION FAILED</span>}
+    {seal.state === 'none' && <span>NOT SEALED</span>}
+    <a href={`${href(essay)}raw.${id}.md`} class="text-link" data-plain>
+      [raw.md]
+    </a>
+    {seal.state !== 'none' && (
+      <a href={`${href(essay)}proof.${id}.tsr`} class="text-link" data-plain>
+        [proof.tsr]
+      </a>
+    )}
+  </p>
+</section>

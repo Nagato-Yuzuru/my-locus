@@ -1,0 +1,295 @@
+/* Article body. Markdown output carries no class names, so these rules are written by hand.
+   One asymmetric sheet: 180 rail | 560 text | 220 margin. */
+@layer components {
+  .prose {
+    & > * + * {
+      margin-top: 20px;
+    }
+    & > :is(h2, h3) + * {
+      margin-top: 12px;
+    }
+    & h2 {
+      margin-top: 64px;
+      font-size: 24px;
+      line-height: 1.45;
+    }
+    & h3 {
+      margin-top: 44px;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    & > :first-child {
+      margin-top: 0;
+    }
+    & > :is(figure, pre, .data-table, table),
+    & > :is(figure, pre, .data-table, table) + :not(h2, h3) {
+      margin-top: 28px;
+    }
+    & p {
+      position: relative;
+    }
+    & :is(ul, ol) {
+      padding-inline-start: 1.5em;
+    }
+    & ul {
+      list-style: disc;
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & i {
+      @apply face-serif;
+    }
+    & a:not([data-plain]) {
+      text-decoration: underline dotted 1px var(--ink-2);
+      text-underline-offset: 0.3em;
+      &:hover {
+        color: var(--link);
+        text-decoration-color: currentColor;
+      }
+    }
+    & blockquote {
+      @apply border border-rule bg-recess px-6 py-5 text-second;
+    }
+    & table {
+      width: 100%;
+      border-collapse: collapse;
+      border-block: 1px solid var(--rule);
+      font-size: 14px;
+      line-height: 1.55;
+      @media (width < 701px) {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+    & :is(th, td) {
+      padding: 5px 24px 5px 0;
+      text-align: start;
+      vertical-align: baseline;
+    }
+    & td {
+      min-width: 6em;
+    }
+    & :is(th, td):last-child {
+      padding-inline-end: 0;
+    }
+    & th {
+      border-bottom: 1px solid var(--rule);
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    & :not(pre) > code {
+      @apply face-code;
+      font-size: 0.84em;
+    }
+    & :lang(zh) > code {
+      margin-inline: 0.16em;
+    }
+  }
+
+  /* Line drawings: ink, a second line, and dashes for the unknown. */
+  .prose svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    & :is(path, circle, rect, line) {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1;
+    }
+    & .second {
+      stroke: var(--link);
+    }
+    & .faint {
+      stroke: var(--rule);
+    }
+    & .unknown {
+      stroke: var(--ink-2);
+      stroke-dasharray: 2 2;
+    }
+    & .solid {
+      fill: var(--ink);
+      stroke: none;
+    }
+    /* Lit and unlit sides look the same in both themes. */
+    & .lit {
+      fill: #f5f4ef;
+      stroke: none;
+    }
+    & .unlit {
+      fill: #1d2023;
+      stroke: none;
+    }
+    & text {
+      fill: var(--ink);
+      font-size: 13px;
+    }
+    & text.second {
+      fill: var(--link);
+      stroke: none;
+    }
+    & text.quiet {
+      fill: var(--ink-2);
+    }
+  }
+
+  /* Code: file name, line numbers, focus and diff lines are all drawn here, so selecting or
+     copying the block yields only the code. */
+  .prose pre {
+    @apply face-code;
+    position: relative;
+    border: 1px solid var(--rule);
+    background: var(--code-bg) !important;
+    font-size: 12.5px;
+    line-height: 21px;
+    tab-size: 4;
+    &::before {
+      content: attr(data-title);
+      display: block;
+      height: 30px;
+      padding-inline: 14px 90px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--stack-mono);
+      font-size: 12px;
+      line-height: 29px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-2);
+    }
+    & *:not(button) {
+      font-family: inherit;
+    }
+    & code {
+      display: grid;
+      grid-template-columns: minmax(100%, max-content);
+      overflow-x: auto;
+      padding-block: 10px;
+      counter-reset: line;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule) transparent;
+    }
+    & .line {
+      position: relative;
+      min-height: 21px;
+      padding-inline: 60px 16px;
+      counter-increment: line;
+      &::before {
+        content: counter(line);
+        position: absolute;
+        left: 0;
+        width: 32px;
+        text-align: right;
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+      &::after {
+        position: absolute;
+        left: 43px;
+        top: 0;
+      }
+    }
+    & .highlighted {
+      background: var(--code-focus);
+    }
+    & .diff.add {
+      background: var(--code-add);
+      &::after {
+        content: '+';
+        color: var(--code-plus);
+      }
+    }
+    & .diff.remove {
+      background: var(--code-del);
+      counter-increment: none;
+      &::before {
+        content: '';
+      }
+      &::after {
+        content: '-';
+        color: var(--code-key);
+      }
+    }
+    & button {
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      padding-inline: 5px;
+      border: 1px solid transparent;
+      font-family: var(--stack-mono);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink-2);
+      &:is(:hover, :focus-visible) {
+        border-color: var(--rule);
+        color: var(--link);
+      }
+    }
+  }
+}
+
+@utility face-code {
+  --face-zh: var(--stack-code);
+  --face-en: var(--stack-code);
+  font-variant-ligatures: contextual;
+  text-autospace: no-autospace;
+}
+
+/* Large quotation marks hanging outside a single quoted sentence. */
+@utility hanging-quotes {
+  position: relative;
+  &::before,
+  &::after {
+    position: absolute;
+    font-family: 'STIX Two Text Variable', serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--ink-2);
+    opacity: 0.38;
+    pointer-events: none;
+  }
+  &::before {
+    content: '\201C';
+    top: -11px;
+    left: -32px;
+  }
+  &::after {
+    content: '\201D';
+    right: -28px;
+    bottom: -40px;
+  }
+  @media (width >= 701px) {
+    &::before,
+    &::after {
+      font-size: 84px;
+    }
+    &::before {
+      top: -17px;
+      left: -42px;
+    }
+    &::after {
+      right: -40px;
+      bottom: -61px;
+    }
+  }
+}
+
+/* A block that leaves the text column for the margin on wide screens. */
+@utility in-margin {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  @media (width < 1081px) {
+    display: block;
+    margin-block: 8px;
+    padding-inline-start: 1.3em;
+  }
+  @media (width >= 1081px) {
+    float: right;
+    clear: right;
+    width: 220px;
+    margin: 4px -260px 16px 0;
+  }
+}
