@@ -13,9 +13,9 @@ const notes = defineCollection({
   schema: noteSchema,
 });
 
-/** One directory per judgement: `<dir>/claim.md`, `claim.md.tsr` and, once settled, `verdict.json`. */
+/** One directory per judgement: `<dir>/<locale>.md`, `<locale>.md.tsr` and, once settled, `verdict.json`. */
 const ledger = defineCollection({
-  loader: glob({ pattern: '*/claim.md', base: './src/content/ledger' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/ledger' }),
   schema: claimSchema,
 });
 

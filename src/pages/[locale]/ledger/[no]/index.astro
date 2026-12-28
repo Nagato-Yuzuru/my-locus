@@ -1,0 +1,96 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+
+import SealRecord from '../../../../components/SealRecord.astro';
+import SearchMeta from '../../../../components/SearchMeta.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import {
+  alternatesOf,
+  type Claim,
+  getAllClaims,
+  href,
+  label,
+  sealOf,
+  verdictOf,
+} from '../../../../lib/content.ts';
+import { VERDICT } from '../../../../lib/labels.ts';
+import { countWords, day, type Locale, pad } from '../../../../lib/text.ts';
+
+export const getStaticPaths = (async () => {
+  const all = await getAllClaims();
+  return all.map((claim) => ({
+    params: { locale: claim.locale, no: pad(claim.no) },
+    props: { claim, alternates: alternatesOf(all, claim) },
+  }));
+}) satisfies GetStaticPaths;
+
+export interface Props {
+  claim: Claim;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { claim, alternates } = Astro.props;
+const { data, locale } = claim;
+const en = locale === 'en';
+const { Content } = await render(claim);
+const seal = sealOf(claim);
+const verdict = verdictOf(claim);
+const verdictText = VERDICT[verdict.status][locale];
+---
+
+<BaseLayout
+  title={`${data.claim} · Yuzuru's locus`}
+  locale={locale}
+  section="ledger"
+  alternates={alternates}
+>
+  <SearchMeta
+    kind="ledger"
+    no={label(claim)}
+    entryNo={claim.no}
+    locale={locale}
+    date={seal.state === 'verified' ? day(seal.time) : undefined}
+    title={data.claim}
+    side={en ? `${verdictText}, ${data.confidence}%` : `${verdictText}，${data.confidence}%`}
+    tags={data.tags}
+  />
+  <article class="row-grid gap-y-6">
+    <p class="face-mono pt-[5px] text-record leading-5 text-ink-2" lang="en">
+      <b class="block font-normal text-ink">{label(claim)}</b>
+      {data.confidence}%<br />
+      {day(data.due)}
+    </p>
+    <div>
+      <h1 class="text-section leading-[1.45]">{data.claim}</h1>
+      <p class="mt-2 text-second text-ink-2">
+        {verdictText}
+        {verdict.retroUrl && (
+          <a href={verdict.retroUrl} class="text-link ml-[0.5em]">
+            {en ? 'retro' : '复盘'}
+          </a>
+        )}
+      </p>
+      {verdict.note && <p class="mt-2 text-second">{verdict.note}</p>}
+      <div class="prose mt-6">
+        <Content />
+      </div>
+      <div class="mt-14 border-t border-rule pt-4" data-pagefind-ignore>
+        <SealRecord
+          seal={seal}
+          origin={`${en ? 'EN' : 'ZH-Hans'}, ${countWords(claim.body ?? '')}`}
+        />
+        <p class="face-mono mt-3 flex gap-[1ch] text-small" lang="en">
+          <a href={`${href(claim)}raw.md`} class="text-link">
+            [raw.md]
+          </a>
+          {seal.state !== 'none' && (
+            <a href={`${href(claim)}proof.tsr`} class="text-link">
+              [proof.tsr]
+            </a>
+          )}
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

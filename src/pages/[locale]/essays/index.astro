@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import EssayEntry from '../../../components/EssayEntry.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getEssays } from '../../../lib/content.ts';
+import { LOCALES, type Locale } from '../../../lib/text.ts';
+
+export const getStaticPaths = (() =>
+  LOCALES.map((locale) => ({ params: { locale }, props: { locale } }))) satisfies GetStaticPaths;
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const essays = await getEssays(locale);
+---
+
+<BaseLayout title="Essays · Yuzuru's locus" locale={locale} pagefind="ignore" section="essays">
+  <SectionHead title={locale === 'en' ? 'Essays' : '长文'}>{essays.length}</SectionHead>
+  {essays.map((essay) => (
+    <EssayEntry essay={essay} locale={locale} />
+  ))}
+</BaseLayout>

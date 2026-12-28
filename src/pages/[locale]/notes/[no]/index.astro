@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import NoteEntry from '../../../../components/NoteEntry.astro';
+import SearchMeta from '../../../../components/SearchMeta.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { alternatesOf, getAllNotes, label, type Note } from '../../../../lib/content.ts';
+import { day, type Locale, pad } from '../../../../lib/text.ts';
+
+export const getStaticPaths = (async () => {
+  const all = await getAllNotes();
+  return all.map((note) => ({
+    params: { locale: note.locale, no: pad(note.no) },
+    props: { note, alternates: alternatesOf(all, note) },
+  }));
+}) satisfies GetStaticPaths;
+
+export interface Props {
+  note: Note;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { note, alternates } = Astro.props;
+const { data, locale } = note;
+const name = data.title ?? label(note);
+---
+
+<BaseLayout
+  title={`${name} · Yuzuru's locus`}
+  locale={locale}
+  section="notes"
+  alternates={alternates}
+>
+  <SearchMeta
+    kind="note"
+    no={label(note)}
+    entryNo={note.no}
+    locale={locale}
+    date={day(data.date)}
+    title={name}
+    tags={data.tags}
+  />
+  <NoteEntry note={note} />
+</BaseLayout>

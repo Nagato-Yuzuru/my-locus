@@ -1,14 +1,20 @@
 ---
 import { getClaims, getEssays, getNotes } from '../lib/content.ts';
-import { pad } from '../lib/text.ts';
+import { type Locale, pad } from '../lib/text.ts';
 
 export interface Props {
+  locale: Locale;
   cover?: boolean;
   section?: 'essays' | 'notes' | 'ledger' | undefined;
+  alternates?: Partial<Record<Locale, string>> | undefined;
 }
 
-const { cover = false, section } = Astro.props;
-const [essays, notes, claims] = await Promise.all([getEssays(), getNotes(), getClaims()]);
+const { locale, cover = false, section, alternates } = Astro.props;
+const [essays, notes, claims] = await Promise.all([
+  getEssays(locale),
+  getNotes(locale),
+  getClaims(locale),
+]);
 const nav = [
   { name: 'essays', count: essays.length },
   { name: 'notes', count: notes.length },
@@ -17,6 +23,9 @@ const nav = [
 const dates = [...essays, ...notes].map(({ data }) => (data.updated ?? data.date).getTime());
 const latest = dates.length > 0 ? new Date(Math.max(...dates)).toISOString().slice(0, 7) : null;
 const line = 'flex gap-[0.6em] max-md:leading-8';
+
+const switchHref = (target: Locale): string =>
+  alternates?.[target] ?? (section ? `/${target}/${section}/` : `/${target}/`);
 ---
 
 <header
@@ -27,7 +36,7 @@ const line = 'flex gap-[0.6em] max-md:leading-8';
   ]}
 >
   <a
-    href="/"
+    href={`/${locale}/`}
     aria-label="Yuzuru's locus"
     class:list={[
       'face-slab -ml-[0.03em] self-start leading-[0.98] tracking-[-0.01em] uppercase',
@@ -43,7 +52,7 @@ const line = 'flex gap-[0.6em] max-md:leading-8';
     <nav>
       {nav.map(({ name, count }) => (
         <a
-          href={`/${name}/`}
+          href={`/${locale}/${name}/`}
           class="tick flex min-w-[104px] justify-between gap-6 uppercase max-md:leading-8"
           aria-current={section === name ? 'page' : undefined}
         >
@@ -54,13 +63,23 @@ const line = 'flex gap-[0.6em] max-md:leading-8';
     </nav>
     <div>
       <span class={line}>
-        <button type="button" class="tick tick-under" data-set-lang="zh">
+        <a
+          href={switchHref('zh-cn')}
+          class="tick tick-under"
+          aria-current={locale === 'zh-cn' ? 'page' : undefined}
+          data-set-locale="zh-cn"
+        >
           ZH
-        </button>
+        </a>
         ·
-        <button type="button" class="tick tick-under" data-set-lang="en">
+        <a
+          href={switchHref('en')}
+          class="tick tick-under"
+          aria-current={locale === 'en' ? 'page' : undefined}
+          data-set-locale="en"
+        >
           EN
-        </button>
+        </a>
       </span>
       <span class={line}>
         <button type="button" class="tick tick-under" data-set-theme="light">
@@ -71,7 +90,7 @@ const line = 'flex gap-[0.6em] max-md:leading-8';
           DARK
         </button>
       </span>
-      <a href="/rss.xml" class="hover:text-ink max-md:leading-8">
+      <a href={`/${locale}/rss.xml`} class="hover:text-ink max-md:leading-8">
         RSS
       </a>
     </div>

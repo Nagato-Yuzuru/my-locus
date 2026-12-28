@@ -1,6 +1,6 @@
 /**
- * `node scripts/seal.ts [number|file] [fragment]`: get an RFC 3161 token for a file or for one
- * `<Sealed>` fragment. FreeTSA receives only a hash.
+ * `node scripts/seal.ts [number|number/locale|file] [fragment]`: get an RFC 3161 token for a file
+ * or for one `<Sealed>` fragment. FreeTSA receives only a hash.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,10 +28,13 @@ function chooseTarget(): string[] {
 
 const args = process.argv.slice(2);
 const [target = '', id] = args.length > 0 ? args : chooseTarget();
+const pair = /^(\d+)\/(zh-cn|en)$/.exec(target);
 
-const matches = entries.filter(({ file, no }) =>
-  /^\d+$/.test(target) ? no === Number(target) : path.resolve(file) === path.resolve(target),
-);
+const matches = entries.filter(({ file, locale, no }) => {
+  if (/^\d+$/.test(target)) return no === Number(target);
+  if (pair) return no === Number(pair[1]) && locale === pair[2];
+  return path.resolve(file) === path.resolve(target);
+});
 const [entry, ...others] = matches;
 if (!entry) fail(`No essay or claim matches "${target}".`);
 if (others.length > 0) {

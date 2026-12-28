@@ -1,22 +1,14 @@
 ---
-import T from './T.astro';
-
 export interface Props {
-  zh: string;
-  en: string;
+  title: string;
 }
 
-const { zh, en } = Astro.props;
+const { title } = Astro.props;
 ---
 
 <div class="catalog-corner row-grid mb-6 border-t border-rule pt-4">
-  <h2 class="text-section leading-[1.35]">
-    <T zh={zh} en={en} />
-  </h2>
+  <h2 class="text-section leading-[1.35]">{title}</h2>
   <p class="face-mono text-record text-ink-2 md:pt-[9px]">
     <slot />
-  </p>
-  <p class="pt-[2px] text-record leading-5 text-ink-2">
-    <slot name="legend" />
   </p>
 </div>

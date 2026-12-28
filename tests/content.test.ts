@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { TSA_CERTS } from '../src/consts.ts';
 import { fragmentsOf, type Sealable, verifyToken, wholeFile } from '../src/lib/seal.ts';
+import { parseEntryPath } from '../src/lib/text.ts';
 import { verdictSchema } from '../src/schemas/verdict.ts';
 
 const ROOT = process.cwd();
@@ -27,11 +28,19 @@ function walk(dir: string): string[] {
 
 const rel = (filePath: string): string => path.relative(ROOT, filePath);
 
+test('content files follow <no>/<locale>.md(x) addressing', () => {
+  for (const file of walk(CONTENT_DIR)) {
+    if (/\.mdx?$/.test(file)) {
+      assert.doesNotThrow(() => parseEntryPath(rel(file)));
+    }
+  }
+});
+
 test('verdictSchema validates expected shapes and rejects invalid inputs', () => {
   const valid = verdictSchema.safeParse({
     status: 'correct',
     evaluatedAt: '2026-12-28',
-    retroUrl: 'https://blog.yuzuru.me/notes/retro',
+    retroUrl: 'https://blog.yuzuru.me/zh-cn/notes/001/',
     note: 'verified',
   });
   assert.equal(valid.success, true);

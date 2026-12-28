@@ -4,8 +4,8 @@
 @import './prose.css';
 
 @custom-variant dark (&:where([data-theme='dark'] *));
-@custom-variant zh (&:where([data-lang='zh'] *));
-@custom-variant en (&:where([data-lang='en'] *));
+@custom-variant zh (&:where(:lang(zh)));
+@custom-variant en (&:where(:lang(en)));
 
 /* Colour values, one block per theme. */
 :root {

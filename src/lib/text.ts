@@ -1,6 +1,21 @@
-export type Lang = 'zh' | 'en';
+export const LOCALES = ['zh-cn', 'en'] as const;
 
-export const htmlLang = (lang: Lang): 'zh-CN' | 'en' => (lang === 'en' ? 'en' : 'zh-CN');
+export type Locale = (typeof LOCALES)[number];
+
+export const isLocale = (value: string | undefined): value is Locale =>
+  value === 'zh-cn' || value === 'en';
+
+export const htmlLang = (locale: Locale): 'zh-CN' | 'en' => (locale === 'en' ? 'en' : 'zh-CN');
+
+export function parseEntryPath(file: string): { no: number; locale: Locale } {
+  const match = /(?:^|[/\\])(\d+)[/\\](zh-cn|en)\.mdx?$/.exec(file);
+  const no = Number(match?.[1] ?? 0);
+  const locale = match?.[2];
+  if (!Number.isInteger(no) || no <= 0 || !isLocale(locale)) {
+    throw new Error(`Expected "<no>/<zh-cn|en>.md(x)", got "${file}"`);
+  }
+  return { no, locale };
+}
 
 export const pad = (no: number): string => String(no).padStart(3, '0');
 
