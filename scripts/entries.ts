@@ -5,40 +5,53 @@ import path from 'node:path';
 
 import type { z } from 'astro/zod';
 
+import { type Locale, parseEntryPath } from '../src/lib/text.ts';
 import { claimSchema, essaySchema, noteSchema } from '../src/schemas/entries.ts';
 
-type Kind = { schema: z.ZodObject; files: string; path: (no: string) => string };
+type Kind = {
+  schema: z.ZodObject;
+  files: string;
+  path: (no: string, locale: Locale) => string;
+};
 
 export const KINDS: Record<'essay' | 'note' | 'claim', Kind> = {
   essay: {
     schema: essaySchema,
-    files: 'src/content/essays/**/*.{md,mdx}',
-    path: (no) => `src/content/essays/${no}.md`,
+    files: 'src/content/essays/*/*.{md,mdx}',
+    path: (no, locale) => `src/content/essays/${no}/${locale}.md`,
   },
   note: {
     schema: noteSchema,
-    files: 'src/content/notes/**/*.{md,mdx}',
-    path: (no) => `src/content/notes/${no}.md`,
+    files: 'src/content/notes/*/*.{md,mdx}',
+    path: (no, locale) => `src/content/notes/${no}/${locale}.md`,
   },
   claim: {
     schema: claimSchema,
-    files: 'src/content/ledger/*/claim.md',
-    path: (no) => `src/content/ledger/${no}/claim.md`,
+    files: 'src/content/ledger/*/*.md',
+    path: (no, locale) => `src/content/ledger/${no}/${locale}.md`,
   },
 };
 
 export const isKind = (name: string | undefined): name is keyof typeof KINDS =>
   name !== undefined && Object.hasOwn(KINDS, name);
 
-export type Entry = { file: string; no: number; draft: boolean; tags: string[] };
+export type Entry = {
+  file: string;
+  no: number;
+  locale: Locale;
+  draft: boolean;
+  tags: string[];
+};
 
 /** Reads only the few keys the tools need; the build does the real validation. */
 export function parseEntry(file: string, source: string): Entry {
+  const { no, locale } = parseEntryPath(file);
   const head = /^---\n([\s\S]*?)\n---$/m.exec(source)?.[1] ?? '';
   const tags = /^tags:(.*(?:\n[ \t-].*)*)/m.exec(head)?.[1] ?? '';
   return {
     file,
-    no: Number(/^no:\s*(\d+)/m.exec(head)?.[1] ?? 0),
+    no,
+    locale,
     draft: /^draft:\s*true\b/m.test(head),
     tags: tags
       .replaceAll(/\s#.*$/gm, '')

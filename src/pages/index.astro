@@ -1,52 +1,44 @@
 ---
-import EssayEntry from '../components/EssayEntry.astro';
-import NoteEntry from '../components/NoteEntry.astro';
-import SectionHead from '../components/SectionHead.astro';
-import T from '../components/T.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { getEssays, getNotes, label } from '../lib/content.ts';
-
-const essays = await getEssays();
-const notes = await getNotes();
-const recentEssays = essays.slice(0, 7);
-const recentNotes = notes.slice(0, 4);
-
-function range(entries: typeof recentEssays | typeof recentNotes): string {
-  const labels = entries.map((entry) => label(entry).replace('NOTE ', ''));
-  return [...new Set([labels.at(-1), labels[0]])].join(' – ');
-}
+import '../styles/global.css';
 ---
 
-<BaseLayout title="Yuzuru's locus" pagefind="ignore" cover>
-  {essays.length > 0 && (
-    <section class="mb-22">
-      <SectionHead zh="长文" en="Essays">
-        {range(recentEssays)} /{' '}
-        <a href="/essays/" class="text-link">
-          <T zh={`全部 ${essays.length}`} en={`All ${essays.length}`} />
-        </a>
-        <Fragment slot="legend">
-          <T zh="完成度，确定度" en="Status, certainty" />
-          <br />
-          <T zh="重要性　字数" en="Importance　Words" />
-        </Fragment>
-      </SectionHead>
-      {recentEssays.map((essay) => (
-        <EssayEntry essay={essay} />
-      ))}
-    </section>
-  )}
-  {notes.length > 0 && (
-    <section>
-      <SectionHead zh="短评" en="Notes">
-        {range(recentNotes)} /{' '}
-        <a href="/notes/" class="text-link">
-          <T zh={`全部 ${notes.length}`} en={`All ${notes.length}`} />
-        </a>
-      </SectionHead>
-      {recentNotes.map((note) => (
-        <NoteEntry note={note} />
-      ))}
-    </section>
-  )}
-</BaseLayout>
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yuzuru's locus</title>
+    <script is:inline>
+      {
+        const { dataset } = document.documentElement;
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        dataset.theme = dark ? 'dark' : 'light';
+        let saved = null;
+        try {
+          dataset.theme = localStorage.getItem('theme') ?? dataset.theme;
+          saved = localStorage.getItem('locale');
+        } catch {
+          // Storage can be blocked; fall back to navigator.language.
+        }
+        const locale =
+          saved === 'zh-cn' || saved === 'en'
+            ? saved
+            : /^zh\b/i.test(navigator.language)
+              ? 'zh-cn'
+              : 'en';
+        location.replace(`/${locale}/`);
+      }
+    </script>
+  </head>
+  <body data-pagefind-ignore>
+    <main class="face-mono mx-auto flex min-h-screen max-w-[872px] items-center gap-6 px-6 text-small uppercase">
+      <a href="/zh-cn/" class="text-link">
+        ZH-CN
+      </a>
+      <span>·</span>
+      <a href="/en/" class="text-link">
+        EN
+      </a>
+    </main>
+  </body>
+</html>

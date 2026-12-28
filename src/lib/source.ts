@@ -12,12 +12,18 @@ import { pad } from './text.ts';
  */
 export function sourcePaths(entries: (Essay | Claim)[]) {
   return entries.flatMap((entry) => {
-    const no = pad(entry.data.no);
+    const { locale } = entry;
+    const no = pad(entry.no);
     const file = sourceFile(entry);
     const pair = (suffix: string, { data, token }: Sealable) => [
-      { params: { no, file: `raw${suffix}.md` }, props: { body: data } },
+      { params: { locale, no, file: `raw${suffix}.md` }, props: { body: data } },
       ...(existsSync(token)
-        ? [{ params: { no, file: `proof${suffix}.tsr` }, props: { body: readFileSync(token) } }]
+        ? [
+            {
+              params: { locale, no, file: `proof${suffix}.tsr` },
+              props: { body: readFileSync(token) },
+            },
+          ]
         : []),
     ];
     return [

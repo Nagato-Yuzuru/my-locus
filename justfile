@@ -5,24 +5,24 @@ set positional-arguments := true
 default:
     @just --list
 
-# Start a new essay; without tags, choose them from a list
+# Start a new essay (lang: zh-cn | en); without tags, choose them from a list
 [no-exit-message]
-essay *tags:
+essay lang *tags:
     @node scripts/new.ts essay "$@"
 
-# Start a new note
+# Start a new note (lang: zh-cn | en)
 [no-exit-message]
-note *tags:
+note lang *tags:
     @node scripts/new.ts note "$@"
 
-# Start a new judgement
+# Start a new judgement (lang: zh-cn | en)
 [no-exit-message]
-claim *tags:
+claim lang *tags:
     @node scripts/new.ts claim "$@"
 
 # Timestamp a finished file or one <Sealed> fragment; without a target, choose from a list
 [no-exit-message]
-[arg("target", help="Entry number or file")]
+[arg("target", help="Entry number, number/lang or file")]
 [arg("fragment", help="id of a <Sealed> block")]
 seal target="" fragment="":
     @node scripts/seal.ts {{ if target == "" { "" } else { '"$@"' } }}

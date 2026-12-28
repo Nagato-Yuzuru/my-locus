@@ -10,9 +10,9 @@ type Pagefind = {
 };
 
 const GROUPS = [
-  { kind: 'essay', zh: '长文', en: 'Essays' },
-  { kind: 'note', zh: '短评', en: 'Notes' },
-  { kind: 'ledger', zh: '判断', en: 'Ledger' },
+  { kind: 'essay', 'zh-cn': '长文', en: 'Essays' },
+  { kind: 'note', 'zh-cn': '短评', en: 'Notes' },
+  { kind: 'ledger', 'zh-cn': '判断', en: 'Ledger' },
 ] as const;
 const MAX_RESULTS = 50;
 const MAX_HITS = 3;
@@ -49,16 +49,33 @@ function load(): Promise<Pagefind> {
   return engine;
 }
 
-async function find(tries: Attempt[]): Promise<Page[]> {
+/** When two translations of the same entry match, keep the one in the reader's locale. */
+function deduplicate(pages: Page[], locale: string): Page[] {
+  const chosen = new Map<string, Page>();
+  for (const item of pages) {
+    const key = item.meta['key'] ?? item.url;
+    const prev = chosen.get(key);
+    if (!prev || (prev.meta['locale'] !== locale && item.meta['locale'] === locale)) {
+      chosen.set(key, item);
+    }
+  }
+  return [...chosen.values()];
+}
+
+async function find(tries: Attempt[], locale: string): Promise<Page[]> {
   const pagefind = await load();
+  let matched: { data: () => Promise<Page> }[] = [];
   for (const { term, tag } of tries) {
     // oxlint-disable-next-line no-await-in-loop -- a later attempt only runs when this one is empty
     const found = await pagefind.search(term, tag ? { filters: { tag } } : undefined);
     if (found.results.length > 0) {
-      return Promise.all(found.results.slice(0, MAX_RESULTS).map((result) => result.data()));
+      matched = found.results.slice(0, MAX_RESULTS);
+      break;
     }
   }
-  return [];
+  if (matched.length === 0) return [];
+  const loaded = await Promise.all(matched.map((result) => result.data()));
+  return deduplicate(loaded, locale);
 }
 
 function link(element: HTMLElement, url: string, text: string): void {
@@ -66,12 +83,14 @@ function link(element: HTMLElement, url: string, text: string): void {
   element.textContent = text;
 }
 
-function row({ url, excerpt, meta, sub_results: parts }: Page, english: boolean): HTMLElement {
+function row({ url, excerpt, meta, sub_results: parts }: Page, locale: string): HTMLElement {
   const slot = clone('results-row');
   slot('no').textContent = meta['no'] ?? '';
   slot('date').textContent = meta['date'] ?? '';
-  slot('side').textContent = (english ? meta['side_en'] : meta['side_zh']) ?? '';
-  link(slot('title'), url, (english ? meta['title_en'] : meta['title_zh']) ?? url);
+  slot('side').textContent = meta['side'] ?? '';
+  const itemLocale = meta['locale'];
+  const suffix = itemLocale && itemLocale !== locale ? ` [${itemLocale.toUpperCase()}]` : '';
+  link(slot('title'), url, `${meta['title'] ?? url}${suffix}`);
   const hits = parts.length > 0 ? parts.slice(0, MAX_HITS) : [{ url, title: '', excerpt }];
   for (const hit of hits) {
     const line = clone('results-hit');
@@ -85,7 +104,8 @@ function row({ url, excerpt, meta, sub_results: parts }: Page, english: boolean)
 }
 
 function show(query: string, found: Page[]): void {
-  const english = document.documentElement.dataset['lang'] === 'en';
+  const locale = document.documentElement.dataset['locale'] === 'en' ? 'en' : 'zh-cn';
+  const english = locale === 'en';
   if (found.length === 0) {
     summary.textContent = english ? `Nothing found for “${query}”.` : `没有找到“${query}”。`;
   } else if (english) {
@@ -94,13 +114,13 @@ function show(query: string, found: Page[]): void {
     summary.textContent = `“${query}”，${found.length} 条`;
   }
   groups.replaceChildren();
-  for (const { kind, zh, en } of GROUPS) {
-    const pages = found.filter(({ meta }) => meta['kind'] === kind);
+  for (const group of GROUPS) {
+    const pages = found.filter(({ meta }) => meta['kind'] === group.kind);
     if (pages.length > 0) {
       const slot = clone('results-group');
-      slot('name').textContent = english ? en : zh;
+      slot('name').textContent = group[locale];
       slot('count').textContent = String(pages.length);
-      slot('rows').append(...pages.map((entry) => row(entry, english)));
+      slot('rows').append(...pages.map((entry) => row(entry, locale)));
       groups.append(slot(''));
     }
   }
@@ -122,15 +142,16 @@ async function update(): Promise<void> {
     open(false);
     return;
   }
+  const locale = document.documentElement.dataset['locale'] === 'en' ? 'en' : 'zh-cn';
   try {
-    const found = await find(tries);
+    const found = await find(tries, locale);
     if (turn !== latest) return;
     show(query, found);
   } catch (error) {
     if (turn !== latest) return;
     engine = undefined;
     groups.replaceChildren();
-    summary.textContent = '检索暂时不可用。Search is unavailable.';
+    summary.textContent = locale === 'en' ? 'Search is unavailable.' : '检索暂时不可用。';
     console.error(error);
   }
   open(true);

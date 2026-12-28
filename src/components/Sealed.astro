@@ -1,6 +1,6 @@
 ---
 /** A passage with its own RFC 3161 token. The rules above and below mark exactly what it covers. */
-import { getEssays, href, sourceFile } from '../lib/content.ts';
+import { getAllEssays, href, sourceFile } from '../lib/content.ts';
 import { fragmentsOf, readSeal } from '../lib/seal.ts';
 import { instant, pad } from '../lib/text.ts';
 
@@ -9,7 +9,9 @@ export interface Props {
 }
 
 const { id } = Astro.props;
-const essay = (await getEssays()).find(({ data }) => pad(data.no) === Astro.params['no']);
+const essay = (await getAllEssays()).find(
+  (entry) => entry.locale === Astro.params['locale'] && pad(entry.no) === Astro.params['no'],
+);
 const item = essay && fragmentsOf(sourceFile(essay)).get(id);
 if (!item) throw new Error(`<Sealed id="${id}"> is not a fragment of ${Astro.url.pathname}`);
 const seal = readSeal(item);

@@ -6,25 +6,53 @@ import { z } from 'astro/zod';
 import { parseEntry } from '../scripts/entries.ts';
 import { template } from '../scripts/template.ts';
 import { fragments } from '../src/lib/fragment.ts';
-import { claimSchema, essaySchema } from '../src/schemas/entries.ts';
+import { parseEntryPath } from '../src/lib/text.ts';
+import { claimSchema, essaySchema, noteSchema } from '../src/schemas/entries.ts';
 import { similarTags } from '../src/schemas/tags.ts';
 
 const date = new Date('2026-12-28');
-const read = (tags: string) => parseEntry('x', `---\nno: 3\n${tags}\ndraft: true  # x\n---\n`);
+const read = (tags: string) =>
+  parseEntry('src/content/essays/003/zh-cn.md', `---\n${tags}\ndraft: true  # x\n---\n`);
 
-test('a blank optional field counts as unset; a blank required one is an error', () => {
-  const essay = essaySchema.parse({ no: 1, date, title: 'x', summary: null, tags: null });
-  assert.equal(essay.summary, undefined);
-  assert.deepEqual(essay.tags, []);
-  assert.equal(essaySchema.safeParse({ no: 1, date, title: null }).success, false);
-  assert.equal(
-    claimSchema.safeParse({ no: 1, claim: 'x', confidence: 80, due: null }).success,
-    false,
+test('entry number and locale come from <no>/<locale>.md(x) paths', () => {
+  assert.deepEqual(parseEntryPath('src/content/essays/003/zh-cn.md'), {
+    no: 3,
+    locale: 'zh-cn',
+  });
+  assert.deepEqual(parseEntryPath('/abs/src/content/essays/012/en.mdx'), {
+    no: 12,
+    locale: 'en',
+  });
+  assert.throws(() => parseEntryPath('src/content/essays/003.md'), /Expected "<no>\/<zh-cn\|en>/);
+  assert.throws(
+    () => parseEntryPath('src/content/essays/003/zh.md'),
+    /Expected "<no>\/<zh-cn\|en>/,
+  );
+  assert.throws(
+    () => parseEntryPath('src/content/essays/000/en.md'),
+    /Expected "<no>\/<zh-cn\|en>/,
   );
 });
 
+test('a blank optional field counts as unset; a blank required one is an error', () => {
+  const essay = essaySchema.parse({ date, title: 'x', summary: null, tags: null });
+  assert.equal(essay.summary, undefined);
+  assert.deepEqual(essay.tags, []);
+  assert.equal(essay.origin, true);
+  assert.equal(essay.draft, false);
+
+  const untitledNote = noteSchema.parse({ date, title: null });
+  assert.equal(untitledNote.title, undefined);
+  const titledNote = noteSchema.parse({ date, title: 'Note', origin: false });
+  assert.equal(titledNote.title, 'Note');
+  assert.equal(titledNote.origin, false);
+
+  assert.equal(essaySchema.safeParse({ date, title: null }).success, false);
+  assert.equal(claimSchema.safeParse({ claim: 'x', confidence: 80, due: null }).success, false);
+});
+
 test('an unregistered tag is rejected and names where to add it', () => {
-  const result = essaySchema.safeParse({ no: 1, date, title: 'x', tags: ['no such tag'] });
+  const result = essaySchema.safeParse({ date, title: 'x', tags: ['no such tag'] });
   assert.match(
     result.error?.issues[0]?.message ?? '',
     /"no such tag" is not in src\/schemas\/tags/,
@@ -37,22 +65,18 @@ test('similar tags are suggested closest first', () => {
 
 test('the template lists every field, with values, defaults and hints', () => {
   const schema = z.object({
-    no: z.int().positive(),
     title: z.string(),
-    state: z.enum(['a', 'b']).nullish(),
     on: z.boolean().nullish().meta({ default: true }),
     other: z.object({ title: z.string().nullish() }).nullish(),
   });
-  assert.equal(
-    template(schema, { no: 7 }),
-    '---\nno: 7\ntitle:\nstate:  # a | b\non: true\nother:\n  title:\n---\n\n',
-  );
+  assert.equal(template(schema, {}), '---\ntitle:\non: true\nother:\n  title:\n---\n\n');
 });
 
 test('tags are read from either YAML list style', () => {
   assert.deepEqual(read("tags: [归档, 'a-b']  # hint"), {
-    file: 'x',
+    file: 'src/content/essays/003/zh-cn.md',
     no: 3,
+    locale: 'zh-cn',
     draft: true,
     tags: ['归档', 'a-b'],
   });

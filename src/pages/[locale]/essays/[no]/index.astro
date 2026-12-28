@@ -2,26 +2,38 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 
-import { proseComponents } from '../../../components/prose/index.ts';
-import Sealed from '../../../components/Sealed.astro';
-import SealRecord from '../../../components/SealRecord.astro';
-import SearchMeta from '../../../components/SearchMeta.astro';
-import T from '../../../components/T.astro';
-import Translated from '../../../components/Translated.astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { backlinksTo, getEssays, href, label, sealOf } from '../../../lib/content.ts';
-import { CERTAINTY, STATUS } from '../../../lib/labels.ts';
-import { countWords, day, htmlLang, pad } from '../../../lib/text.ts';
+import { proseComponents } from '../../../../components/prose/index.ts';
+import Sealed from '../../../../components/Sealed.astro';
+import SealRecord from '../../../../components/SealRecord.astro';
+import SearchMeta from '../../../../components/SearchMeta.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import {
+  alternatesOf,
+  backlinksTo,
+  type Essay,
+  getAllEssays,
+  href,
+  label,
+  sealOf,
+} from '../../../../lib/content.ts';
+import { countWords, day, type Locale, pad } from '../../../../lib/text.ts';
 
-export const getStaticPaths = (async () =>
-  (await getEssays()).map((essay) => ({
-    params: { no: pad(essay.data.no) },
-    props: { essay },
-  }))) satisfies GetStaticPaths;
+export const getStaticPaths = (async () => {
+  const all = await getAllEssays();
+  return all.map((essay) => ({
+    params: { locale: essay.locale, no: pad(essay.no) },
+    props: { essay, alternates: alternatesOf(all, essay) },
+  }));
+}) satisfies GetStaticPaths;
 
-const { essay } = Astro.props;
-const { data } = essay;
-const { lang, translation } = data;
+export interface Props {
+  essay: Essay;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { essay, alternates } = Astro.props;
+const { data, locale } = essay;
+const en = locale === 'en';
 const { Content, headings } = await render(essay);
 const seal = sealOf(essay);
 const backlinks = await backlinksTo(essay);
@@ -37,15 +49,22 @@ const contents = headings
 
 const sheet =
   'grid md:grid-cols-[128px_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[180px_minmax(0,560px)] lg:gap-x-10';
-const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1fr)]';
+const spec = en ? 'grid grid-cols-[72px_minmax(0,1fr)]' : 'grid grid-cols-[52px_minmax(0,1fr)]';
 ---
 
-<BaseLayout title={`${data.title} · Yuzuru's locus`} lang={htmlLang(lang)} section="essays">
+<BaseLayout
+  title={`${data.title} · Yuzuru's locus`}
+  locale={locale}
+  section="essays"
+  alternates={alternates}
+>
   <SearchMeta
     kind="essay"
     no={label(essay)}
+    entryNo={essay.no}
+    locale={locale}
     date={day(data.date)}
-    title={{ [lang]: data.title, [lang === 'zh' ? 'en' : 'zh']: translation?.title }}
+    title={data.title}
     tags={data.tags}
   />
   <article>
@@ -68,7 +87,7 @@ const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1f
       </p>
       <div>
         <h1 class="-ml-[0.03em] text-[34px] leading-[1.28] font-bold tracking-[-0.01em] md:text-[46px] md:leading-[1.22] lg:text-[54px]">
-          <Translated text={data.title} lang={lang} translation={translation?.title} />
+          {data.title}
         </h1>
         {data.tags.length > 0 && (
           <div
@@ -82,58 +101,20 @@ const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1f
             ))}
           </div>
         )}
-        {data.subtitle && (
-          <p class="mt-4 text-[17px] leading-[1.6] text-ink-2">
-            <Translated text={data.subtitle} lang={lang} translation={translation?.subtitle} />
-          </p>
-        )}
+        {data.subtitle && <p class="mt-4 text-[17px] leading-[1.6] text-ink-2">{data.subtitle}</p>}
       </div>
       <dl class="grid content-start gap-0.5 text-record leading-5 md:pt-3" data-pagefind-ignore>
         {data.updated && (
           <div class={spec}>
-            <dt class="text-ink-2">
-              <T zh="修改" en="Modified" />
-            </dt>
+            <dt class="text-ink-2">{en ? 'Modified' : '修改'}</dt>
             <dd class="face-mono" lang="en">
               {day(data.updated)}
             </dd>
           </div>
         )}
-        {data.status && (
-          <div class={spec}>
-            <dt class="text-ink-2">
-              <T zh="完成度" en="Status" />
-            </dt>
-            <dd>
-              <T {...STATUS[data.status]} />
-            </dd>
-          </div>
-        )}
-        {data.certainty && (
-          <div class={spec}>
-            <dt class="text-ink-2">
-              <T zh="确定度" en="Certainty" />
-            </dt>
-            <dd>
-              <T {...CERTAINTY[data.certainty]} />
-            </dd>
-          </div>
-        )}
-        {data.importance !== undefined && (
-          <div class={spec}>
-            <dt class="text-ink-2">
-              <T zh="重要性" en="Importance" />
-            </dt>
-            <dd class="face-mono" lang="en">
-              {data.importance}/10
-            </dd>
-          </div>
-        )}
         {backlinks.length > 0 && (
           <div class={spec}>
-            <dt class="text-ink-2">
-              <T zh="反链" en="Backlinks" />
-            </dt>
+            <dt class="text-ink-2">{en ? 'Backlinks' : '反链'}</dt>
             <dd>
               <details>
                 <summary class="face-mono text-link list-none [&::-webkit-details-marker]:hidden">
@@ -143,11 +124,7 @@ const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1f
                   {backlinks.map((link) => (
                     <li>
                       <a href={href(link)} class="text-link">
-                        <Translated
-                          text={link.data.title}
-                          lang={link.data.lang}
-                          translation={link.data.translation?.title}
-                        />
+                        {link.data.title}
                       </a>
                     </li>
                   ))}
@@ -173,11 +150,7 @@ const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1f
           </ol>
         </nav>
         <div class="flex flex-col">
-          {data.abstract && (
-            <p class="mb-3 text-[14px] leading-[1.75]">
-              <Translated text={data.abstract} lang={lang} translation={translation?.abstract} />
-            </p>
-          )}
+          {data.abstract && <p class="mb-3 text-[14px] leading-[1.75]">{data.abstract}</p>}
           <p
             class="face-mono mt-auto flex gap-[1ch] text-small leading-5"
             lang="en"
@@ -194,24 +167,19 @@ const spec = 'grid grid-cols-[52px_minmax(0,1fr)] en:grid-cols-[72px_minmax(0,1f
           </p>
         </div>
       </div>
-      {lang === 'zh' && (
-        <p class="zh:hidden text-second text-ink-2 md:col-start-2" lang="en" data-pagefind-ignore>
-          The body is available in Chinese only.
-        </p>
-      )}
     </header>
     <div class="prose mt-14 flow-root md:mt-18 md:ml-40 lg:-mr-65 lg:ml-55 lg:max-w-[820px] lg:pr-65">
       <Content components={{ ...proseComponents, Sealed }} />
     </div>
     <footer class:list={[sheet, 'mt-22 border-t border-rule pt-4']} data-pagefind-ignore>
       <h2 class="face-sans text-manual leading-[19px] font-normal text-ink-2">
-        <T zh="封存" en="Seal" />
+        {en ? 'Seal' : '封存'}
       </h2>
-      <SealRecord seal={seal} origin={`${lang === 'zh' ? 'ZH-Hans' : 'EN'}, ${words}`} />
+      <SealRecord seal={seal} origin={`${en ? 'EN' : 'ZH-Hans'}, ${words}`} />
     </footer>
   </article>
 </BaseLayout>
 
 <script>
-  import '../../../scripts/copy.ts';
+  import '../../../../scripts/copy.ts';
 </script>

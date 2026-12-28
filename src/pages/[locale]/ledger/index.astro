@@ -1,48 +1,54 @@
 ---
-import T from '../../components/T.astro';
-import Translated from '../../components/Translated.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getClaims, href, sealOf, verdictOf } from '../../lib/content.ts';
-import { VERDICT } from '../../lib/labels.ts';
-import { day, instant, pad } from '../../lib/text.ts';
+import type { GetStaticPaths } from 'astro';
 
-const rows = (await getClaims()).map((claim) => ({
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getClaims, href, sealOf, verdictOf } from '../../../lib/content.ts';
+import { VERDICT } from '../../../lib/labels.ts';
+import { day, htmlLang, instant, LOCALES, type Locale, pad } from '../../../lib/text.ts';
+
+export const getStaticPaths = (() =>
+  LOCALES.map((locale) => ({ params: { locale }, props: { locale } }))) satisfies GetStaticPaths;
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const en = locale === 'en';
+const rows = (await getClaims(locale)).map((claim) => ({
   claim,
   seal: sealOf(claim),
   verdict: verdictOf(claim),
 }));
 const allVerified = rows.length > 0 && rows.every(({ seal }) => seal.state === 'verified');
 const tally = [
-  { key: 'all', zh: '全部', en: 'All', count: rows.length },
+  { key: 'all', label: en ? 'All' : '全部', count: rows.length },
   ...(['correct', 'wrong', 'partial', 'pending'] as const).map((key) => ({
     key,
-    zh: VERDICT[key].zh,
-    en: VERDICT[key].en,
+    label: VERDICT[key][locale],
     count: rows.filter(({ verdict }) => verdict.status === key).length,
   })),
 ];
 const mono = 'face-mono text-small whitespace-nowrap';
 ---
 
-<BaseLayout title="Ledger · Yuzuru's locus" pagefind="ignore" section="ledger">
+<BaseLayout title="Ledger · Yuzuru's locus" locale={locale} pagefind="ignore" section="ledger">
   <h1 class="text-[28px] leading-[1.3] font-bold md:ml-40 md:text-[38px] lg:ml-50">
-    <T zh="专业解说要勇于下判断" en="Trust me, I’m an analyst." />
+    {en ? 'Trust me, I’m an analyst.' : '专业解说要勇于下判断'}
   </h1>
   <div class="mt-8 grid gap-x-8 md:grid-cols-[128px_minmax(0,1fr)] lg:grid-cols-[168px_minmax(0,1fr)]">
     <div
       role="group"
       class="grid content-start gap-x-8 pt-[3px] text-manual leading-8 max-md:mb-6 max-md:grid-cols-2 max-md:pl-[11px] md:leading-[26px]"
     >
-      {tally.map(({ key, zh, en, count }) => (
+      {tally.map(({ key, label, count }) => (
         <button
           type="button"
           class="tick flex justify-between md:max-w-34"
           data-filter={key}
           aria-pressed={key === 'all'}
         >
-          <span>
-            <T zh={zh} en={en} />
-          </span>
+          <span>{label}</span>
           <span class="face-mono text-record tabular-nums" lang="en">
             {String(count).padStart(2, '0')}
           </span>
@@ -53,45 +59,38 @@ const mono = 'face-mono text-small whitespace-nowrap';
       <table class="w-full min-w-[840px] border-y border-rule text-[14px] leading-[1.55] [&_:is(th,td)]:py-[5px] [&_:is(th,td)]:pr-6 [&_:is(th,td)]:text-start [&_:is(th,td)]:align-baseline">
         <thead class="border-b border-rule text-record whitespace-nowrap text-ink-2 [&_th]:font-normal">
           <tr>
-            <th scope="col">
-              <T zh="编号" en="No." />
-            </th>
+            <th scope="col">{en ? 'No.' : '编号'}</th>
             <th scope="col" class:list={[allVerified && 'seal-dot']}>
-              <T zh="盖章时间" en="Sealed (UTC)" />
+              {en ? 'Sealed (UTC)' : '盖章时间'}
             </th>
             <th scope="col" class="w-[42%]">
-              <T zh="命题" en="Proposition" />
+              {en ? 'Proposition' : '命题'}
             </th>
-            <th scope="col">
-              <T zh="置信度" en="Confidence" />
-            </th>
-            <th scope="col">
-              <T zh="期限" en="Due" />
-            </th>
-            <th scope="col">
-              <T zh="裁定" en="Verdict" />
-            </th>
+            <th scope="col">{en ? 'Confidence' : '置信度'}</th>
+            <th scope="col">{en ? 'Due' : '期限'}</th>
+            <th scope="col">{en ? 'Verdict' : '裁定'}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ claim, seal, verdict }) => (
-            <tr id={`p-${pad(claim.data.no)}`} data-verdict={verdict.status}>
+            <tr id={`p-${pad(claim.no)}`} data-verdict={verdict.status}>
               <td class={mono} lang="en">
-                {pad(claim.data.no)}
+                {pad(claim.no)}
               </td>
               <td class={mono}>
                 {seal.state === 'verified' && instant(seal.time)}
-                {seal.state === 'failed' && <T zh="核验失败" en="Failed" />}
-                {seal.state === 'none' && <T zh="未封存" en="Not sealed" />}
+                {seal.state === 'failed' && (en ? 'Failed' : '核验失败')}
+                {seal.state === 'none' && (en ? 'Not sealed' : '未封存')}
               </td>
-              <td>
+              <td lang={htmlLang(claim.locale)}>
                 <a href={href(claim)} class="quiet-link">
-                  <Translated
-                    text={claim.data.claim}
-                    lang={claim.data.lang}
-                    translation={claim.data.translation}
-                  />
+                  {claim.data.claim}
                 </a>
+                {claim.locale !== locale && (
+                  <span class="face-mono ml-[0.5em] text-small text-ink-2" lang="en">
+                    [{claim.locale.toUpperCase()}]
+                  </span>
+                )}
               </td>
               <td class={mono} lang="en">
                 {claim.data.confidence}%
@@ -100,10 +99,10 @@ const mono = 'face-mono text-small whitespace-nowrap';
                 {day(claim.data.due)}
               </td>
               <td class:list={['whitespace-nowrap', verdict.status === 'pending' && 'text-ink-2']}>
-                <T {...VERDICT[verdict.status]} />
+                {VERDICT[verdict.status][locale]}
                 {verdict.retroUrl && (
                   <a href={verdict.retroUrl} class="text-link ml-[0.5em]">
-                    <T zh="复盘" en="retro" />
+                    {en ? 'retro' : '复盘'}
                   </a>
                 )}
               </td>
@@ -116,5 +115,5 @@ const mono = 'face-mono text-small whitespace-nowrap';
 </BaseLayout>
 
 <script>
-  import '../../scripts/ledger.ts';
+  import '../../../scripts/ledger.ts';
 </script>

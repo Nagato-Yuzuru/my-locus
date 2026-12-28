@@ -1,23 +1,27 @@
 ---
 /** What a search result shows about this page. */
+import type { Locale } from '../lib/text.ts';
+
 export interface Props {
   kind: 'essay' | 'note' | 'ledger';
   no: string;
+  entryNo: number;
+  locale: Locale;
   date?: string | undefined;
-  title: { zh?: string | undefined; en?: string | undefined };
-  side?: { zh: string; en: string };
+  title: string;
+  side?: string | undefined;
   tags: string[];
 }
 
-const { kind, no, date, title, side, tags } = Astro.props;
+const { kind, no, entryNo, locale, date, title, side, tags } = Astro.props;
 const meta = Object.entries({
   kind,
   no,
+  key: `${kind}:${entryNo}`,
+  locale,
   date,
-  title_zh: title.zh ?? title.en,
-  title_en: title.en ?? title.zh,
-  side_zh: side?.zh,
-  side_en: side?.en,
+  title,
+  side,
 }).filter(([, value]) => value !== undefined);
 ---
 
