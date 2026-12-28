@@ -11,6 +11,8 @@ permissions:
 
 concurrency:
   group: deploy-${{ github.ref }}
+  # Safe to cancel: deploy-pages cancels its pending deployment on SIGINT/SIGTERM.
+  # arbitre ignore=concurrency-cancels-release
   cancel-in-progress: true
 
 jobs:
