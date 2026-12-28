@@ -8,8 +8,6 @@ export const GISCUS = {
   mapping: 'pathname',
 } as const;
 
-export const CF_BEACON_TOKEN = '93e7009166ce48a4ad49131afe11fb07';
-
 export const TSA_CERTS = {
   ca: '/tsa/freetsa-cacert.pem',
   tsa: '/tsa/freetsa-tsa.crt',
