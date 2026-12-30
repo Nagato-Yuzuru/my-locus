@@ -89,6 +89,78 @@
     }
   }
 
+  /* Inline interactive explanation: dashed at rest so it never masquerades as a link. */
+  .prose .gloss {
+    position: relative;
+  }
+  .prose .gloss-trigger {
+    display: inline;
+    padding: 1px 2px;
+    margin-inline: -2px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    text-decoration: underline dashed 1px var(--rule);
+    text-underline-offset: 0.3em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition:
+      background-color 120ms ease,
+      text-decoration-color 120ms ease;
+    &:hover {
+      background-color: var(--code-bg);
+      text-decoration-color: var(--ink);
+    }
+    &[aria-expanded='true'] {
+      background-color: var(--code-focus);
+      text-decoration: underline solid 1px var(--link);
+    }
+  }
+  .prose .gloss-card {
+    position: fixed;
+    z-index: 30;
+    width: max-content;
+    max-width: min(300px, calc(100vw - 32px));
+    padding: 9px 13px;
+    border: 1px solid var(--ink-2);
+    background-color: var(--paper);
+    font-size: 13.5px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--ink);
+    text-align: start;
+    text-emphasis: none;
+    &[hidden] {
+      display: none;
+    }
+    & img {
+      max-width: 100%;
+      height: auto;
+    }
+    & img:not([width]) {
+      display: block;
+      margin-block: 4px;
+    }
+    & img[width] {
+      display: inline-block;
+      vertical-align: -0.18em;
+    }
+    & svg:not([width]) {
+      width: 240px;
+      max-width: 100%;
+      margin-block: 4px;
+    }
+    & svg[width] {
+      display: inline-block;
+      width: revert;
+      height: revert;
+      vertical-align: -0.18em;
+    }
+  }
+
   /* Line drawings: ink, a second line, and dashes for the unknown. */
   .prose svg {
     display: block;
