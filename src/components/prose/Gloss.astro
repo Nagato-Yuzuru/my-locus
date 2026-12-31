@@ -1,0 +1,22 @@
+---
+/** Inline term or phrase with a dashed rule; clicking opens a brief floating explanation. */
+export interface Props {
+  note?: string;
+  lang?: 'zh-CN' | 'en';
+}
+
+const { note, lang } = Astro.props;
+---
+
+<span class="gloss" data-gloss>
+  <button type="button" class="gloss-trigger" aria-expanded="false">
+    <slot />
+  </button>
+  <span class="gloss-card" role="note" lang={lang} data-pagefind-ignore hidden>
+    {note ?? <slot name="note" />}
+  </span>
+</span>
+
+<script>
+  import '../../scripts/gloss.ts';
+</script>

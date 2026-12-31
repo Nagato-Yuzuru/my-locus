@@ -1,5 +1,5 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
-set positional-arguments := true
+set positional-arguments
 
 [private]
 default:
@@ -21,9 +21,9 @@ claim lang *tags:
     @node scripts/new.ts claim "$@"
 
 # Timestamp a finished file or one <Sealed> fragment; without a target, choose from a list
-[no-exit-message]
 [arg("target", help="Entry number, number/lang or file")]
 [arg("fragment", help="id of a <Sealed> block")]
+[no-exit-message]
 seal target="" fragment="":
     @node scripts/seal.ts {{ if target == "" { "" } else { '"$@"' } }}
 
@@ -31,10 +31,6 @@ seal target="" fragment="":
 [no-exit-message]
 tags:
     @node scripts/tags.ts
-
-# Write with live reload; drafts are visible
-dev:
-    @pnpm dev
 
 # Build and serve the finished site, search included
 preview:

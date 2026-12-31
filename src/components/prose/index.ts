@@ -5,6 +5,7 @@ import Exhibit from './Exhibit.astro';
 import Facing from './Facing.astro';
 import Figure from './Figure.astro';
 import Gist from './Gist.astro';
+import Gloss from './Gloss.astro';
 import Plate from './Plate.astro';
 import Sidenote from './Sidenote.astro';
 import Src from './Src.astro';
@@ -19,6 +20,7 @@ export const proseComponents = {
   Facing,
   Figure,
   Gist,
+  Gloss,
   Plate,
   Sidenote,
   Src,
